@@ -1,0 +1,38 @@
+{
+  "id": "./",
+  "name": "ひだまり島 3D",
+  "short_name": "ひだまり島",
+  "description": "時間と四季が穏やかに巡り、屋台や職人・住人たちが息づく3Dボクセル和風アイランド",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#7ec4e8",
+  "theme_color": "#3a8ec4",
+  "icons": [
+    {
+      "src": "./icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

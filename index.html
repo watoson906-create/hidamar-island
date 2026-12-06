@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ひだまり島" />
+  <meta name="theme-color" content="#3a8ec4" />
+  <meta name="description" content="時間と四季が穏やかに巡り、屋台や職人・住人たちが息づく3Dボクセル和風アイランド「ひだまり島」" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
+  <link rel="icon" type="image/png" sizes="180x180" href="./icon-180.png" />
+  <title>ひだまり島 3D</title>
+  <link rel="stylesheet" href="./journal.css?v=180" />
+</head>
+<body>
+  <main id="stage">
+    <canvas id="gl-canvas"></canvas>
+    <div id="door-fade"></div>
+
+    <div class="hud-wrap">
+      <div id="island-birth-banner" class="opacity-0 translate-y-2 washi-pill" style="display:none;">
+        <span class="pulse-dot"></span>
+        <span id="birth-banner-text" role="status" aria-live="polite"></span>
+        <button id="birth-banner-go" type="button">見に行く</button>
+        <button id="birth-banner-close" type="button" aria-label="閉じる">×</button>
+      </div>
+      <div id="whisper-toast" class="opacity-0 translate-y-2 washi-pill">
+        <span class="pulse-dot"></span>
+        <span id="whisper-text"></span>
+      </div>
+
+      <div id="status-pill" class="washi-pill" title="タップで琴の音色を切替">
+        <div class="hud-row">
+          <div class="pill-group">
+            <span id="time-dot"></span>
+            <span id="clock-label">14:00</span>
+            <span id="season-weather">春・花びら</span>
+          </div>
+          <span class="divider"></span>
+          <div class="pill-group">
+            <span id="stage-lv">Lv.1</span>
+          </div>
+        </div>
+        <div class="hud-row hud-row-actions">
+          <div class="counts">
+            <span>住人 <strong id="pop-count">0</strong></span>
+            <span>建物 <strong id="bld-count">0</strong></span>
+          </div>
+          <div class="pill-group grow-actions">
+            <button id="grow-step-btn" type="button" class="pill-btn primary">成長+1</button>
+            <button id="grow-auto-btn" type="button" class="pill-btn">自動 OFF</button>
+            <button id="grow-reset-btn" type="button" class="pill-btn" title="Lv.1からやり直す">最初へ</button>
+            <button id="cam-mode-btn" type="button" class="pill-btn" title="1本指操作を移動と回転で切替">操作：移動</button>
+            <button id="cam-reset-btn" type="button" class="pill-btn" title="視点を初期位置に戻す">視点リセット</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="webgl-error" class="hidden">
+      <div class="err-card">
+        <h2 style="margin:0 0 8px;font-size:15px;">WebGL2を有効にできませんでした</h2>
+        <p id="webgl-error-msg" style="margin:0;font-size:12px;opacity:.8;"></p>
+      </div>
+    </div>
+  </main>
+
+  <header id="island-bar">
+    <h1><i aria-hidden="true"></i>ひだまり島</h1>
+    <nav aria-label="街の案内">
+      <button id="atlas-open" type="button">地区めぐり</button>
+      <button id="people-open" type="button">住人</button>
+      <button id="scene-open" type="button">景色</button>
+      <div id="floor-bar" hidden></div>
+      <button id="leave-room" type="button" hidden>外へ出る</button>
+    </nav>
+  </header>
+
+  <dialog id="journal" aria-labelledby="journal-title">
+    <header>
+      <h2 id="journal-title">地区めぐり</h2>
+      <button id="journal-close" type="button" aria-label="閉じる">×</button>
+    </header>
+    <div id="journal-pages"></div>
+  </dialog>
+
+  <aside id="person-card" hidden>
+    <div>
+      <b id="person-name"></b>
+      <button id="end-follow" type="button">見守りを終える</button>
+    </div>
+    <small id="person-mood"></small>
+    <p id="person-action"></p>
+    <p id="person-intent"></p>
+    <small id="person-relationship"></small>
+    <small id="person-memory"></small>
+  </aside>
+
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js?v=180').catch(() => {});
+      });
+    }
+  </script>
+  <script defer src="./js/math.js?v=180"></script>
+  <script defer src="./js/engine.js?v=180"></script>
+  <script defer src="./js/architecture.js?v=180"></script>
+  <script defer src="./js/master_main_castle.js?v=180"></script>
+  <script defer src="./js/master_main_pagoda.js?v=180"></script>
+  <script defer src="./js/master_main_shrine.js?v=180"></script>
+  <script defer src="./js/master_main_palace.js?v=180"></script>
+  <script defer src="./js/master_main_lighthouse.js?v=180"></script>
+  <script defer src="./js/master_main_observatory.js?v=180"></script>
+  <script defer src="./js/master_main_onsen_ryokan.js?v=180"></script>
+  <script defer src="./js/master_main_honjin_ryokan.js?v=180"></script>
+  <script defer src="./js/master_main_grand_theater.js?v=180"></script>
+  <script defer src="./js/master_main_festival_yagura.js?v=180"></script>
+  <script defer src="./js/master_main_moon_palace.js?v=180"></script>
+  <script defer src="./js/master_main_sakura_teahouse.js?v=180"></script>
+  <script defer src="./js/master_main_imperial_sentou.js?v=180"></script>
+  <script defer src="./js/master_main_imperial_brewery.js?v=180"></script>
+  <script defer src="./js/master_main_amber_brewery.js?v=180"></script>
+  <script defer src="./js/master_main_dream_kabuki.js?v=180"></script>
+  <script defer src="./js/master_main_daimyo_estate.js?v=180"></script>
+  <script defer src="./js/master_main_emerald_watermill.js?v=180"></script>
+  <script defer src="./js/master_main_fantasy_funaya.js?v=180"></script>
+  <script defer src="./js/master_main_silk_palace.js?v=180"></script>
+  <script defer src="./js/master_main_lantern_palace.js?v=180"></script>
+  <script defer src="./js/master_main_forge_palace.js?v=180"></script>
+  <script defer src="./js/master_main_tofu_palace.js?v=180"></script>
+  <script defer src="./js/master_main_temple_romon.js?v=180"></script>
+  <script defer src="./js/master_main_temple_bell.js?v=180"></script>
+  <script defer src="./js/master_main_corner_yagura.js?v=180"></script>
+  <script defer src="./js/master_main_footbath_palace.js?v=180"></script>
+  <script defer src="./js/master_main_grand_gassho.js?v=180"></script>
+  <script defer src="./js/master_main_furin_palace.js?v=180"></script>
+  <script defer src="./js/master_main_book_palace.js?v=180"></script>
+  <script defer src="./js/master_main_soba_palace.js?v=180"></script>
+  <script defer src="./js/master_main_izakaya_palace.js?v=180"></script>
+  <script defer src="./js/master_main_dango_palace.js?v=180"></script>
+  <script defer src="./js/master_main_sukiya_palace.js?v=180"></script>
+  <script defer src="./js/master_main_pottery_palace.js?v=180"></script>
+  <script defer src="./js/master_main_gofuku_palace.js?v=180"></script>
+  <script defer src="./js/master_main_lattice_palace.js?v=180"></script>
+  <script defer src="./js/master_main_onsen_garden.js?v=180"></script>
+  <script defer src="./js/master_main_canal_palaces.js?v=180"></script>
+  <script defer src="./js/master_main_town_landmarks.js?v=180"></script>
+  <script defer src="./js/master_main_machiya_elegance.js?v=180"></script>
+  <script defer src="./js/master_pagoda.js?v=180"></script>
+  <script defer src="./js/master_kiyomizu.js?v=180"></script>
+  <script defer src="./js/master_kinkaku.js?v=180"></script>
+  <script defer src="./js/master_romon_tahoto.js?v=180"></script>
+  <script defer src="./js/master_machiya.js?v=180"></script>
+  <script defer src="./js/master_sakura_nature.js?v=180"></script>
+  <script defer src="./js/master_kyoto_landscape.js?v=180"></script>
+  <script defer src="./js/master_kyoto_west.js?v=180"></script>
+  <script defer src="./js/master_kyoto_east.js?v=180"></script>
+  <script defer src="./js/master_byodoin_north.js?v=180"></script>
+  <script defer src="./js/master_aburaya.js?v=180"></script>
+  <script defer src="./js/master_snow_architecture.js?v=180"></script>
+  <script defer src="./js/master_snow_machiya.js?v=180"></script>
+  <script defer src="./js/snow_village_master.js?v=180"></script>
+  <script defer src="./js/kyoto_sakura_island.js?v=180"></script>
+  <script defer src="./js/scenic-districts.js?v=180"></script>
+  <script defer src="./js/archipelago-atmosphere.js?v=180"></script>
+  <script defer src="./js/sky-simulation.js?v=180"></script>
+  <script defer src="./js/sky-festival.js?v=180"></script>
+  <script defer src="./js/sky-life.js?v=180"></script>
+  <script defer src="./js/world.js?v=180"></script>
+  <script defer src="./js/life-navigation.js?v=180"></script>
+  <script defer src="./js/life.js?v=180"></script>
+  <script defer src="./js/creatures.js?v=180"></script>
+  <script defer src="./js/interior_castle.js?v=180"></script>
+  <script defer src="./js/interior_aburaya.js?v=180"></script>
+  <script defer src="./js/interior_clockhotel.js?v=180"></script>
+  <script defer src="./js/interior_ginzan.js?v=180"></script>
+  <script defer src="./js/interior_kinkaku.js?v=180"></script>
+  <script defer src="./js/interior_kiyomizu.js?v=180"></script>
+  <script defer src="./js/interior_pagoda.js?v=180"></script>
+  <script defer src="./js/interior_gassho.js?v=180"></script>
+  <script defer src="./js/interior_gion.js?v=180"></script>
+  <script defer src="./js/interior_brewery.js?v=180"></script>
+  <script defer src="./js/interior_ryotei.js?v=180"></script>
+  <script defer src="./js/interior_cafe.js?v=180"></script>
+  <script defer src="./js/interior_rotenburo.js?v=180"></script>
+  <script defer src="./js/interior_romon.js?v=180"></script>
+  <script defer src="./js/interior_shrine.js?v=180"></script>
+  <script defer src="./js/interior_boathouse.js?v=180"></script>
+  <script defer src="./js/interior_kimono.js?v=180"></script>
+  <script defer src="./js/interior_wagasa.js?v=180"></script>
+  <script defer src="./js/interior_shateki.js?v=180"></script>
+  <script defer src="./js/interior_wagashi.js?v=180"></script>
+  <script defer src="./js/interior_blacksmith.js?v=180"></script>
+  <script defer src="./js/interior_manju.js?v=180"></script>
+  <script defer src="./js/interior_kokeshi.js?v=180"></script>
+  <script defer src="./js/interior_amazake.js?v=180"></script>
+  <script defer src="./js/interior_kura.js?v=180"></script>
+  <script defer src="./js/interior_shukubo.js?v=180"></script>
+  <script defer src="./js/interior_yuya_annex.js?v=180"></script>
+  <script defer src="./js/interior_flat_inn.js?v=180"></script>
+  <script defer src="./js/interior_footbath.js?v=180"></script>
+  <script defer src="./js/interior_emado.js?v=180"></script>
+  <script defer src="./js/interior_bell_tower.js?v=180"></script>
+  <script defer src="./js/master_interiors.js?v=180"></script>
+  <script defer src="./js/interiors.js?v=180"></script>
+  <script defer src="./js/audio.js?v=180"></script>
+  <script defer src="./js/app.js?v=180"></script>
+</body>
+</html>
